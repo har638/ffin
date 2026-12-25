@@ -11,6 +11,7 @@
 import { JSDOM } from 'jsdom';
 
 const API = 'http://127.0.0.1:4010/api';
+const PROTOTYPE = process.env.VITE_PROTOTYPE_MODE === 'true';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------ jsdom globals ----------------------------- */
@@ -89,21 +90,23 @@ async function ensureApi() {
   console.log('FATAL: could not start the API on :4010');
   process.exit(1);
 }
-await ensureApi();
+if (!PROTOTYPE) await ensureApi();
 
 let login;
-try {
-  login = await axios.post(`${API}/auth/login`, {
-    email: 'demo@freelancefin.app',
-    password: 'demo12345',
-  });
-} catch (err) {
-  console.log('FATAL: could not log in to the API. Is it running on :4010 with seed data?');
-  console.log(String(err));
-  process.exit(1);
+if (!PROTOTYPE) {
+  try {
+    login = await axios.post(`${API}/auth/login`, {
+      email: 'demo@freelancefin.app',
+      password: 'demo12345',
+    });
+  } catch (err) {
+    console.log('FATAL: could not log in to the API. Is it running on :4010 with seed data?');
+    console.log(String(err));
+    process.exit(1);
+  }
+  dom.window.localStorage.setItem('ffin_token', login.data.token);
+  dom.window.localStorage.setItem('ffin_user', JSON.stringify(login.data.user));
 }
-dom.window.localStorage.setItem('ffin_token', login.data.token);
-dom.window.localStorage.setItem('ffin_user', JSON.stringify(login.data.user));
 
 /* --------------------------- vite module loader --------------------------- */
 const { createServer } = await import('vite');
@@ -119,7 +122,22 @@ const vite = await createServer({
 
 // Point the app's axios instance at the live API
 const apiMod = await vite.ssrLoadModule('/src/api.js');
-apiMod.default.defaults.baseURL = API;
+apiMod.default.defaults.baseURL = PROTOTYPE ? 'http://prototype.invalid/api' : API;
+
+if (PROTOTYPE) {
+  try {
+    login = await apiMod.default.post('/auth/login', {
+      email: 'demo@freelancefin.app',
+      password: 'demo12345',
+    });
+  } catch (err) {
+    console.log('FATAL: prototype login failed. Was the build made with VITE_PROTOTYPE_MODE=true?');
+    console.log(String(err));
+    process.exit(1);
+  }
+  dom.window.localStorage.setItem('ffin_token', login.data.token);
+  dom.window.localStorage.setItem('ffin_user', JSON.stringify(login.data.user));
+}
 
 const React = (await import('react')).default;
 const { createRoot } = await import('react-dom/client');
@@ -183,7 +201,7 @@ const check = (name, ok, extra = '') => {
   }
 };
 
-console.log('\nRendering pages against the live API…');
+console.log(`\nRendering pages against the ${PROTOTYPE ? 'browser prototype' : 'live API'}…`);
 for (const p of pages) {
   try {
     const mod = await vite.ssrLoadModule(p.file);
@@ -223,6 +241,33 @@ try {
 } catch (err) {
   failures += 1;
   console.log(`  FAIL  /clients/:id crashed: ${err.message}`);
+}
+
+if (PROTOTYPE) {
+  try {
+    const { HashRouter } = await import('react-router-dom');
+    const { default: App } = await vite.ssrLoadModule('/src/App.jsx');
+    dom.window.location.hash = '#/dashboard';
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const before = errors.length;
+    root.render(
+      h(AuthProvider, null, h(ToastProvider, null, h(HashRouter, null, h(App))))
+    );
+    await sleep(700);
+    const text = container.textContent || '';
+    check(
+      'HashRouter /dashboard',
+      text.includes('Overview') && text.includes('Frontend prototype') && errors.length === before,
+      `errors: ${errors.slice(before, before + 2).join(' | ')}`
+    );
+    root.unmount();
+    container.remove();
+  } catch (err) {
+    failures += 1;
+    console.log(`  FAIL  HashRouter /dashboard crashed: ${err.message}`);
+  }
 }
 
 console.log(`\nConsole errors captured: ${errors.length}`);

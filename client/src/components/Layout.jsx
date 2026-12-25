@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import api from '../api.js';
+import { isPrototype } from '../prototypeConfig.js';
 import { Icons } from '../ui.jsx';
 
 const NAV = [
@@ -178,6 +179,11 @@ export default function Layout() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+          {isPrototype && (
+            <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700">
+              Frontend prototype · demo changes are stored only in this browser; no backend is required.
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

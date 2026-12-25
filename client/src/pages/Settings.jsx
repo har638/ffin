@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import api, { errMsg } from '../api.js';
+import { isPrototype, requestLink } from '../prototypeConfig.js';
+import { resetPrototype } from '../prototypeApi.js';
 import { useAuth } from '../auth.jsx';
 import { useToast } from '../toast.jsx';
 import { Button, Card, Field, Icons, Input, Select, Textarea } from '../ui.jsx';
@@ -24,7 +26,7 @@ export default function Settings() {
 
   const [copied, setCopied] = useState(false);
 
-  const link = `${window.location.origin}/request/${user?.requestSlug || ''}`;
+  const link = requestLink(user?.requestSlug || '');
 
   const saveProfile = async (e) => {
     e.preventDefault();
@@ -207,6 +209,18 @@ export default function Settings() {
           </p>
           <p className="text-xs text-slate-400">Member since {new Date(user?.createdAt || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
         </div>
+        {isPrototype && (
+          <Button
+            variant="secondary"
+            className="mt-4"
+            onClick={() => {
+              resetPrototype();
+              window.location.reload();
+            }}
+          >
+            Reset demo data
+          </Button>
+        )}
       </Card>
     </div>
   );

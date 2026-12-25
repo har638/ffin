@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { errMsg } from '../api.js';
+import { requestLink } from '../prototypeConfig.js';
 import { useAuth } from '../auth.jsx';
 import { useToast } from '../toast.jsx';
 import { fmtDate } from '../format.js';
@@ -19,7 +20,7 @@ export default function Requests() {
   const [confirm, setConfirm] = useState(null); // { type: 'accept'|'reject', request }
   const [busy, setBusy] = useState(false);
 
-  const link = `${window.location.origin}/request/${user?.requestSlug || ''}`;
+  const link = requestLink(user?.requestSlug || '');
 
   const load = useCallback(async () => {
     setLoading(true);

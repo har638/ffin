@@ -4,7 +4,40 @@ FreelanceFin has a React frontend, an Express API, and MongoDB data. GitHub Page
 static frontend, but it cannot keep this Express API running. For the complete app, use one
 container web service plus a managed MongoDB database.
 
-## Recommended no-cost setup: Render + MongoDB Atlas
+## Frontend-only prototype: GitHub Pages (no backend)
+
+The current prototype is intentionally self-contained. It uses `VITE_PROTOTYPE_MODE=true`,
+hash-based routes, and browser `localStorage`; it does not need Express, MongoDB, SMTP, or an AI
+API key. Demo edits remain in the visitor's browser.
+
+Build and preview it locally:
+
+```bash
+npm --prefix client ci
+VITE_PROTOTYPE_MODE=true npm --prefix client run build
+npm --prefix client run preview
+```
+
+To publish it yourself:
+
+1. Push this branch to GitHub so `.github/workflows/pages.yml` is present.
+2. Open **Repository → Settings → Pages → Build and deployment → Source**.
+3. Select **GitHub Actions** (not “Deploy from a branch”).
+4. Push another commit to this branch, or run **Deploy frontend prototype** from Actions when the
+   workflow is available. The workflow builds `client/dist` with prototype mode and deploys it.
+5. Open the project site: `https://har638.github.io/ffin/` (the URL becomes active after the first
+   successful deployment).
+
+The expected demo routes use hashes, for example `https://har638.github.io/ffin/#/dashboard` and
+`https://har638.github.io/ffin/#/request/ayesha-khan-x7f2a9`. Log in with
+`demo@freelancefin.app` / `demo12345`.
+
+> The connected GitHub integration used during development received HTTP 403 when attempting to
+> enable Pages through the API. If that permission is still missing, complete the Settings step
+> above in the repository UI or reconnect GitHub with Pages permission; no token should be pasted
+> into chat or committed to the repository.
+
+## Recommended no-cost setup for the full-stack app: Render + MongoDB Atlas
 
 This repository includes `render.yaml`, so Render can read the deployment settings from the
 repository. The exact free-tier allowances and terms can change; check the current plan before

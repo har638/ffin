@@ -68,16 +68,12 @@ export default function Invoices() {
     }
   };
 
-  // PDF needs the auth header, so download via fetch + blob
+  // Use the shared client so both the real API and the static prototype work.
   const downloadPdf = async (inv) => {
     setPdfBusy(inv._id);
     try {
-      const token = localStorage.getItem('ffin_token');
-      const res = await fetch(`/api/invoices/${inv._id}/pdf`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Download failed');
-      const blob = await res.blob();
+      const res = await api.get(`/invoices/${inv._id}/pdf`, { responseType: 'blob' });
+      const blob = res.data;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

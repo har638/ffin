@@ -1,10 +1,15 @@
 import axios from 'axios';
+import { isPrototype } from './prototypeConfig.js';
+import { prototypeAdapter } from './prototypeApi.js';
 
 /**
- * Shared axios instance. In dev, Vite proxies /api to the Express server,
- * so the app always talks to the same origin (no CORS needed in the browser).
+ * Shared axios instance. In dev, Vite proxies /api to the Express server.
+ * The static prototype build swaps in a browser-only adapter instead.
  */
-const api = axios.create({ baseURL: '/api' });
+const api = axios.create({
+  baseURL: '/api',
+  ...(isPrototype ? { adapter: prototypeAdapter } : {}),
+});
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('ffin_token');
@@ -20,7 +25,8 @@ api.interceptors.response.use(
       localStorage.removeItem('ffin_token');
       localStorage.removeItem('ffin_user');
       if (!window.location.pathname.startsWith('/login')) {
-        window.location.href = '/login';
+        if (isPrototype) window.location.hash = '/login';
+        else window.location.href = '/login';
       }
     }
     return Promise.reject(err);

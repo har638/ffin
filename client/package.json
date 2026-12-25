@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "ui-smoke": "node scripts/ui-smoke.mjs",
-    "test": "node scripts/ui-smoke.mjs"
+    "test:prototype": "VITE_PROTOTYPE_MODE=true node scripts/ui-smoke.mjs",
+    "test": "node scripts/ui-smoke.mjs && node scripts/prototype-api-smoke.mjs && npm run test:prototype"
   },
   "dependencies": {
     "axios": "^1.7.9",

@@ -32,6 +32,24 @@ Open **http://localhost:5200**
 | **Demo login** | `demo@freelancefin.app` / `demo12345` (or click *“Explore with the demo account”*) |
 | **Demo request link** | http://localhost:5200/request/ayesha-khan-x7f2a9 |
 
+## Frontend-only prototype (no backend required)
+
+For a static demo, build with `VITE_PROTOTYPE_MODE=true`. The prototype uses the same 13 React
+pages with browser-local demo data, hash-based routes, and generated invoice PDFs. It does not
+call Express or MongoDB, and changes are stored only in the current browser.
+
+```bash
+npm --prefix client install
+VITE_PROTOTYPE_MODE=true npm --prefix client run build
+npm --prefix client run preview
+```
+
+The demo login is the same: `demo@freelancefin.app` / `demo12345`. Use **Settings → Reset demo
+data** to restore the original records. The normal build and tests continue to use the real API.
+
+GitHub Pages deployment is automated by `.github/workflows/pages.yml`; see `DEPLOYMENT.md` for
+the one-time repository setting required before the workflow can publish.
+
 ---
 
 ## Features (SRS traceability)
@@ -123,8 +141,9 @@ npm test                     # both suites
 npm --prefix server test     # 42-check end-to-end API suite (spawns its own server + temp DB):
                              #   auth, lockout, request accept/reject, invoices+PDF,
                              #   transactions, dashboard, AI, cross-user isolation (FR-17)
-npm --prefix client test     # renders all 13 pages in jsdom against the live API,
-                             #   fails on any React error or missing content
+npm --prefix client test     # renders all 13 pages against the live API, exercises the
+                             #   browser-only prototype API, and renders all prototype pages
+npm --prefix client run test:prototype  # prototype pages only; no API required
 ```
 
 The same command runs in GitHub Actions through `.github/workflows/ci.yml` on pushes to `main`
