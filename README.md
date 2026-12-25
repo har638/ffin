@@ -130,6 +130,16 @@ npm --prefix client test     # renders all 13 pages in jsdom against the live AP
 The same command runs in GitHub Actions through `.github/workflows/ci.yml` on pushes to `main`
 and this project branch, on pull requests, and through manual workflow dispatch.
 
+## Advisor briefing
+
+The advisor-focused PDF is **[docs/FreelanceFin_Advisor_Brief.pdf](docs/FreelanceFin_Advisor_Brief.pdf)**.
+It separates implemented features from unproven business claims and includes a meeting script,
+validation plan, revenue hypotheses, and a 14-day action plan.
+
+```bash
+npm --prefix server run advisor-pdf   # regenerate the PDF from server/scripts/advisor-pdf.mjs
+```
+
 ---
 
 ## Free hosting & production deployment
@@ -172,6 +182,10 @@ it can host static files, but it cannot keep this Express API running.
 │  ├─ src/components/      app shell (sidebar/topbar/badge)
 │  ├─ src/ui.jsx           buttons, modals, tags, fields, icons
 │  └─ scripts/ui-smoke.mjs npm test (page render suite)
+├─ docs/                   advisor briefing PDF
+├─ .github/workflows/      GitHub Actions CI
+├─ render.yaml             free single-service deployment blueprint
+├─ DEPLOYMENT.md           hosting steps and limitations
 └─ package.json            root convenience scripts
 ```
 
