@@ -16,6 +16,8 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'dev-only-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5200',
+  // Render serves the built React app from the same Express service.
+  serveClient: process.env.SERVE_CLIENT === 'true' || process.env.NODE_ENV === 'production',
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT || 587),

@@ -109,6 +109,7 @@ Copy `server/.env.example` to `server/.env` and adjust. Everything has a safe de
 | `DATA_FILE` | JSON persistence path for the in-memory store |
 | `JWT_SECRET` | **Change in production** |
 | `CLIENT_URL` | Frontend origin for CORS (default http://localhost:5200) |
+| `SERVE_CLIENT` | Set to `true` in production to serve `client/dist` from Express (see `DEPLOYMENT.md`) |
 | `SMTP_*` | Outgoing invoice email (Gmail app password works) |
 | `AI_PROVIDER`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | AI insights & chatbot |
 | `SEED_IF_EMPTY` | Auto-seed demo data when the DB is empty (default on) |
@@ -126,20 +127,26 @@ npm --prefix client test     # renders all 13 pages in jsdom against the live AP
                              #   fails on any React error or missing content
 ```
 
+The same command runs in GitHub Actions through `.github/workflows/ci.yml` on pushes to `main`
+and this project branch, on pull requests, and through manual workflow dispatch.
+
 ---
 
-## Production build & deployment (per SDS)
+## Free hosting & production deployment
+
+The simplest complete setup is **Render + MongoDB Atlas**. The included `render.yaml` builds the
+client, starts the API, and serves the React app and API from one public URL. Atlas provides
+persistent data; the local JSON store is only for development and demos.
 
 ```bash
-npm run build                # → client/dist (static assets for Vercel/Netlify)
-npm --prefix server start    # API (Render/Railway) with MONGODB_URI set
+npm run build                # produces client/dist
+# For a local production-mode check:
+SERVE_CLIENT=true NODE_ENV=production npm --prefix server start
 ```
 
-- **Frontend**: Vercel — build `client/`, output `client/dist`. Point `/api` at the API URL
-  (rewrite rule or `vite.config.js` proxy → your deployed API).
-- **Backend**: Render/Railway — `server/` as root, set `MONGODB_URI`, `JWT_SECRET`, `SMTP_*`,
-  `AI_*`, `CLIENT_URL` to your deployed frontend origin.
-- **Database**: MongoDB Atlas (replica set required for transactions).
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the exact Render Blueprint steps, environment
+variables, verification checklist, and free-tier limitations. GitHub Pages alone is not enough:
+it can host static files, but it cannot keep this Express API running.
 
 ---
 

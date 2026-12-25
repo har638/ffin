@@ -1,5 +1,8 @@
 import express from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import config from './config.js';
 import { apiLimiter, authLimiter, publicRequestLimiter } from './middleware/rateLimiter.js';
 import { requireAuth } from './middleware/auth.js';
@@ -90,6 +93,18 @@ app.post('/api/ai/chat', requireAuth, requireFields(['question']), aiController.
 
 // --- pipeline end ---
 app.use('/api', notFound);
+
+// Optional single-service production deployment: serve the Vite build and SPA routes.
+// API routes above always take precedence; unknown /api routes remain JSON 404s.
+if (config.serveClient) {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const clientDist = path.resolve(__dirname, '../../client/dist');
+  if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+    app.use(express.static(clientDist));
+    app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+  }
+}
+
 app.use(errorHandler);
 
 export default app;
