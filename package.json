@@ -1,0 +1,13 @@
+{
+  "name": "freelancefin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FreelanceFin — AI-powered financial management platform for freelancers (FYP)",
+  "scripts": {
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server run test && npm --prefix client run test"
+  }
+}
